@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PRODIGY_WD_01 – Interactive Navbar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ========== RESET ========== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --nav-height: 70px;
+      --accent:     #c8ff00;
+      --bg-dark:    #0a0a0f;
+      --bg-mid:     #111118;
+      --text:       #f0f0ee;
+      --muted:      #888880;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ========== NAVBAR ========== */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: var(--nav-height);
+      z-index: 1000;
+      background: transparent;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    /* This class is added by JavaScript when you scroll */
+    #navbar.scrolled {
+      background: #0a0a0fee;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Logo */
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: #fff;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    /* Links */
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-link {
+      position: relative;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #ffffffcc;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: color 0.3s, background 0.3s;
+    }
+
+    /* Underline animation on hover */
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 4px; left: 14px; right: 14px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+      background: rgba(200,255,0,0.07);
+    }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    .nav-link.active { color: var(--accent); }
+    .nav-link.active::after { transform: scaleX(1); }
+
+    /* ========== HAMBURGER (mobile) ========== */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ========== SECTIONS ========== */
+    .section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 32px 80px;
+      position: relative;
+    }
+    .section--alt { background: var(--bg-mid); }
+
+    .section-content { max-width: 720px; width: 100%; }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      padding: 4px 10px;
+      border: 1px solid rgba(200,255,0,0.3);
+      border-radius: 20px;
+    }
+
+    .section-content h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .section-content p {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* ========== HERO ========== */
+    #home { background: var(--bg-dark); overflow: hidden; }
+
+    .hero-content { max-width: 700px; position: relative; z-index: 2; }
+
+    .hero-tag {
+      font-size: 0.8rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 9vw, 7rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -2px;
+      margin-bottom: 28px;
+    }
+    .hero-title em { font-style: normal; color: var(--accent); }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 40px;
+      max-width: 440px;
+    }
+
+    .hero-blob {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,255,0,0.08) 0%, transparent 70%);
+      top: 50%; right: -100px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      background: var(--accent);
+      color: #0a0a0f;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 2px solid var(--accent);
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover {
+      background: #9ecc00;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(200,255,0,0.2);
+    }
+    .btn--outline {
+      background: transparent;
+      color: var(--accent);
+      margin-right: 12px;
+    }
+    .btn--outline:hover { background: rgba(200,255,0,0.1); }
+
+    /* ========== FEATURE LIST ========== */
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+    .feature-list li { font-size: 1rem; color: var(--muted); }
+
+    /* ========== CARDS ========== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 12px;
+    }
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 28px 24px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .card:hover { border-color: rgba(200,255,0,0.35); transform: translateY(-4px); }
+    .card-icon { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-bottom: 14px; }
+    .card h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); margin: 0; }
+
+    /* ========== CONTACT ========== */
+    .contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+    /* ========== FOOTER ========== */
+    footer {
+      text-align: center;
+      padding: 32px 20px;
+      background: #06060a;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    footer strong { color: var(--text); }
+
+    /* ========== MOBILE ========== */
+    @media (max-width: 768px) {
+      .hamburger { display: flex; }
+
+      .nav-links {
+        position: fixed;
+        top: var(--nav-height);
+        left: 0; width: 100%;
+        background: #0a0a0f;
+        flex-direction: column;
+        gap: 0;
+        padding: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease;
+        border-top: 1px solid rgba(255,255,255,0.06);
+      }
+      .nav-links.open { max-height: 300px; }
+
+      .nav-link {
+        padding: 16px 24px;
+        border-radius: 0;
+        font-size: 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+      }
+      .nav-link::after { display: none; }
+
+      .hero-blob { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">Prodigy<span>.</span></a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home"     class="nav-link active">Home</a></li>
+        <li><a href="#about"    class="nav-link">About</a></li>
+        <li><a href="#services" class="nav-link">Services</a></li>
+        <li><a href="#contact"  class="nav-link">Contact</a></li>
+      </ul>
+
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="section" id="home">
+    <div class="hero-content">
+      <p class="hero-tag">Prodigy Infotech · Task 01</p>
+      <h1 class="hero-title">Interactive<br/><em>Navigation</em><br/>Menu</h1>
+      <p class="hero-sub">Scroll down to see the navbar change color.<br/>Hover over menu items for animations.</p>
+      <a href="#about" class="btn">Explore ↓</a>
+    </div>
+    <div class="hero-blob"></div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section section--alt" id="about">
+    <div class="section-content">
+      <span class="section-tag">About</span>
+      <h2>What Was Built</h2>
+      <p>This project demonstrates a fixed-position navigation bar that dynamically changes its appearance on scroll and hover. Built with pure HTML, CSS, and JavaScript — no libraries needed.</p>
+      <ul class="feature-list">
+        <li>✦ Fixed position — always visible on all pages</li>
+        <li>✦ Scroll-triggered background &amp; color change</li>
+        <li>✦ Hover animations on each menu item</li>
+        <li>✦ Fully responsive with hamburger menu on mobile</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== SERVICES ===== -->
+  <section class="section" id="services">
+    <div class="section-content">
+      <span class="section-tag">Services</span>
+      <h2>Skills Used</h2>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon">⟨/⟩</div>
+          <h3>HTML5</h3>
+          <p>Semantic structure with nav, section, and accessibility attributes.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">#</div>
+          <h3>CSS3</h3>
+          <p>Fixed positioning, transitions, hover effects, and media queries.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">JS</div>
+          <h3>JavaScript</h3>
+          <p>Scroll event listeners, class toggling, and mobile menu logic.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section class="section section--alt" id="contact">
+    <div class="section-content">
+      <span class="section-tag">Contact</span>
+      <h2>Let's Connect</h2>
+      <p>This project was built as part of the Prodigy Infotech Web Development Internship. Check out the GitHub repo and LinkedIn post below.</p>
+      <div class="contact-links">
+        <a href="https://github.com" target="_blank" class="btn btn--outline">GitHub Repo</a>
+        <a href="https://linkedin.com" target="_blank" class="btn">LinkedIn Post</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p>Built by <strong>Your Name</strong> · Prodigy Infotech Internship · PRODIGY_WD_01</p>
+  </footer>
+
+  <script>
+    // 1. Scroll: toggle 'scrolled' class on navbar
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // 2. Mobile: hamburger menu open/close
+    const hamburger = document.getElementById('hamburger');
+    const navLinks   = document.getElementById('navLinks');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      navLinks.classList.toggle('open');
+    });
+
+    // Close menu when a link is clicked on mobile
+    navLinks.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('open');
+        navLinks.classList.remove('open');
+      });
+    });
+
+    // 3. Active link: highlight based on current scroll position
+    const sections = document.querySelectorAll('section[id]');
+    const allLinks  = document.querySelectorAll('.nav-link');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 100) current = sec.id;
+      });
+      allLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+      });
+    });
+  </script>
+
+</body>
+</html>
